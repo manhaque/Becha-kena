@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+**/node_modules/
+.pnp
+.pnp.*
+
+# Environment & Secrets (NEVER commit credentials or keys)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*service-account*.json
+*firebase-adminsdk*.json
+gcp-credentials.json
+
+# Build Outputs & Caches
+dist/
+**/dist/
+build/
+**/build/
+.next/
+**/.next/
+out/
+**/out/
+*.tsbuildinfo
+**/*.tsbuildinfo
+.turbo/
+.eslintcache
+
+# Testing & Coverage
+coverage/
+**/coverage/
+.vitest/
+**/.vitest/
+.nyc_output/
+mongodb-binaries/
+**/.cache/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local Storage / Mock Uploads
+uploads/
+tmp/
+temp/
+*.tmp
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
