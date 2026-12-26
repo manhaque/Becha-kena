@@ -48,6 +48,15 @@ billingRouter.post(
   },
 );
 
+billingRouter.get('/sale-confirmations/pending', authenticate('USER'), requireActiveUser(), async (req, res, next) => {
+  try {
+    const items = await billingService.listPendingSaleConfirmations(req.auth!.userId!);
+    res.status(200).json({ items });
+  } catch (err) {
+    next(err);
+  }
+});
+
 billingRouter.post(
   '/sale-confirmations/:confirmationId/respond',
   authenticate('USER'),

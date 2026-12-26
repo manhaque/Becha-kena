@@ -226,6 +226,39 @@ export class BillingService {
     });
   }
 
+  public async listPendingSaleConfirmations(buyerId: string) {
+    const rows = await SaleConfirmationModel.find({ buyer_id: buyerId, status: 'PROMPTED' })
+      .sort({ prompted_at: -1 })
+      .populate('listing_id', 'title photos price_bdt')
+      .populate('seller_id', 'display_name')
+      .lean();
+
+    return rows.map((row) => {
+      const listing = row.listing_id as unknown as {
+        _id: unknown;
+        title?: string;
+        price_bdt?: number;
+        photos?: { thumb_url?: string }[];
+      } | null;
+      const seller = row.seller_id as unknown as { _id: unknown; display_name?: string } | null;
+
+      return {
+        _id: row._id,
+        status: row.status,
+        prompted_at: row.prompted_at,
+        listing: listing
+          ? {
+              _id: listing._id,
+              title: listing.title ?? '',
+              price_bdt: listing.price_bdt ?? 0,
+              thumb_url: listing.photos?.[0]?.thumb_url ?? '',
+            }
+          : null,
+        seller: seller ? { _id: seller._id, display_name: seller.display_name ?? '' } : null,
+      };
+    });
+  }
+
   public async listSellerInvoices(sellerId: string) {
     return SellerFeeInvoiceModel.find({ seller_id: sellerId }).sort({ created_at: -1 }).lean();
   }

@@ -40,3 +40,39 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+
+  web:
+    build:
+      context: ./frontend/web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+        NEXT_PUBLIC_SOCKET_URL: http://localhost:4000
+        NEXT_PUBLIC_APP_VERSION: 1.0.0
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+      NEXT_PUBLIC_SOCKET_URL: http://localhost:4000
+      NEXT_PUBLIC_APP_VERSION: 1.0.0
+    depends_on:
+      - api
+
+  admin:
+    build:
+      context: ./frontend/admin
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+        NEXT_PUBLIC_APP_VERSION: 1.0.0
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      HOSTNAME: "0.0.0.0"
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+      NEXT_PUBLIC_APP_VERSION: 1.0.0
+    depends_on:
+      - api

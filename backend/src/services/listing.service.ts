@@ -111,6 +111,13 @@ export class ListingService {
     return ListingModel.find(filter).sort({ created_at: -1 }).lean();
   }
 
+  public async getSellerListingById(sellerId: string, listingId: string) {
+    const listing = await ListingModel.findById(listingId).lean();
+    if (!listing) throw Errors.notFound('Listing not found');
+    if (String(listing.seller_id) !== sellerId) throw Errors.forbidden();
+    return listing;
+  }
+
   /**
    * Transaction T1: Create & submit listing with atomic 5-slot cap, IMEI check, and photo sanitization.
    */

@@ -3,7 +3,7 @@ import { getAppConfig } from '../config/appConfig.js';
 import { logger } from '../config/logger.js';
 import { fcmService } from '../infrastructure/push/FcmService.js';
 import { bullConnection, getQueue, QUEUE_NAMES } from '../infrastructure/queue/queues.js';
-import { kycGcsStorage } from '../infrastructure/storage/KycGcsStorageAdapter.js';
+import { kycS3Storage } from '../infrastructure/storage/KycS3StorageAdapter.js';
 import { NotificationModel, OutboxEventModel } from '../repositories/models/audit.models.js';
 import { SellerFeeInvoiceModel } from '../repositories/models/billing.models.js';
 import { ChatThreadModel } from '../repositories/models/chat.models.js';
@@ -171,7 +171,10 @@ export async function runKycRetentionPurgeCron(): Promise<number> {
   }).limit(50);
 
   for (const sub of subs) {
-    await kycGcsStorage.deleteObjects([sub.back_key, sub.video_key]);
+    const keysToDelete = [sub.selfie_key, sub.front_key, sub.back_key, sub.video_key].filter(
+      (k): k is string => Boolean(k),
+    );
+    await kycS3Storage.deleteObjects(keysToDelete);
     sub.typed_fields_encrypted = null;
     sub.admin_confirmed_fields_encrypted = null;
     sub.fields_purged_at = now;

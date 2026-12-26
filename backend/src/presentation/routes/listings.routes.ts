@@ -57,6 +57,15 @@ listingsRouter.get('/mine', authenticate('USER'), requireActiveUser(), async (re
   }
 });
 
+listingsRouter.get('/mine/:listingId', authenticate('USER'), requireActiveUser(), async (req, res, next) => {
+  try {
+    const listing = await listingService.getSellerListingById(req.auth!.userId!, String(req.params.listingId));
+    res.status(200).json({ listing });
+  } catch (err) {
+    next(err);
+  }
+});
+
 listingsRouter.get('/:listingId', async (req, res, next) => {
   try {
     const listing = await listingService.getPublicListingById(String(req.params.listingId));

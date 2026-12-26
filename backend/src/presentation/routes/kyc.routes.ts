@@ -10,7 +10,7 @@ export const kycRouter = Router();
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 25 * 1024 * 1024 },
+  limits: { fileSize: 8 * 1024 * 1024 },
 });
 
 const kycBodySchema = z.object({
@@ -18,7 +18,6 @@ const kycBodySchema = z.object({
   submission_type: z.enum(['NEW', 'RESUBMIT', 'STEP_UP', 'MIGRATION', 'DISPUTE']).default('NEW'),
   typed_full_name: z.string().min(2).max(100),
   typed_dob: z.string().min(4).max(30),
-  challenge_code: z.string().length(4).default('1234'),
 });
 
 kycRouter.post(
@@ -26,20 +25,13 @@ kycRouter.post(
   authenticate('USER'),
   requireActiveUser(),
   requireIdempotencyKey(),
-  upload.fields([
-    { name: 'front', maxCount: 1 },
-    { name: 'back', maxCount: 1 },
-    { name: 'video', maxCount: 1 },
-  ]),
+  upload.single('selfie'),
   async (req, res, next) => {
     try {
       const body = kycBodySchema.parse(req.body);
-      const files = req.files as Record<string, Express.Multer.File[]> | undefined;
-      const front = files?.front?.[0];
-      const back = files?.back?.[0];
-      const video = files?.video?.[0];
-      if (!front || !back || !video) {
-        throw Errors.validation('front, back, and video files are required');
+      const selfie = req.file;
+      if (!selfie) {
+        throw Errors.validation('selfie image file is required for Porichoy face-match verification');
       }
 
       const result = await kycService.submitKyc({
@@ -48,10 +40,7 @@ kycRouter.post(
         submissionType: body.submission_type,
         typedFullName: body.typed_full_name,
         typedDob: body.typed_dob,
-        challengeCode: body.challenge_code,
-        frontBuffer: front.buffer,
-        backBuffer: back.buffer,
-        selfieOrVideoBuffer: video.buffer,
+        selfieBuffer: selfie.buffer,
         deviceId: req.auth!.deviceId,
         ipAddress: req.ip,
       });

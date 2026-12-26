@@ -60,7 +60,7 @@ adminRouter.post('/kyc/:submissionId/claim', authenticate('ADMIN'), requireAdmin
 
 adminRouter.get('/kyc/:submissionId/media/:side', authenticate('ADMIN'), requireAdminRole('ADMIN_KYC_REVIEWER', 'ADMIN_MODERATOR'), async (req, res, next) => {
   try {
-    const side = z.enum(['front', 'back', 'video']).parse(req.params.side);
+    const side = z.enum(['selfie', 'front', 'back', 'video']).parse(req.params.side);
     const media = await adminService.getKycMedia(req.auth!.adminId!, req.auth!.adminRole!, String(req.params.submissionId), side);
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json(media);
@@ -249,6 +249,15 @@ adminRouter.post('/appeals/:appealId/decide', authenticate('ADMIN'), requireAdmi
       note: body.note,
     });
     res.status(200).json({ appeal });
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRouter.get('/invoices/disputes', authenticate('ADMIN'), requireAdminRole('ADMIN_MODERATOR'), async (_req, res, next) => {
+  try {
+    const disputes = await adminService.listOpenInvoiceDisputes();
+    res.status(200).json({ disputes });
   } catch (err) {
     next(err);
   }

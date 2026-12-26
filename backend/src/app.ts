@@ -9,6 +9,7 @@ import { pingDatabase } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { pingRedis } from './config/redis.js';
+import { Errors } from './domain/errors/AppError.js';
 import { registerSessionFallbackLoader, registerUserStateLoader } from './middlewares/auth.mw.js';
 import { errorMiddleware } from './middlewares/error.mw.js';
 import { requestIdMiddleware } from './middlewares/requestId.mw.js';
@@ -20,8 +21,10 @@ import { billingRouter } from './presentation/routes/billing.routes.js';
 import { chatRouter } from './presentation/routes/chat.routes.js';
 import { kycRouter } from './presentation/routes/kyc.routes.js';
 import { listingsRouter } from './presentation/routes/listings.routes.js';
+import { notificationRouter } from './presentation/routes/notification.routes.js';
 import { safetyRouter } from './presentation/routes/safety.routes.js';
 import { AppConfigModel, UserModel } from './repositories/models/identity.models.js';
+import { accountService } from './services/account.service.js';
 import { listingService } from './services/listing.service.js';
 import { loadSessionFallback } from './services/auth.service.js';
 
@@ -71,17 +74,21 @@ export function createApp(): express.Express {
   app.use(pinoHttp({ logger }));
   app.use(versionMiddleware);
 
-  app.get('/health', (_req, res) => {
+  app.get(['/health', '/api/v1/health'], (_req, res) => {
     res.status(200).json({ status: 'ok', service: 'becha-kena-api' });
   });
 
-  app.get('/ready', async (_req, res) => {
+  app.get(['/ready', '/api/v1/ready'], async (_req, res) => {
     const [dbOk, redisOk] = await Promise.all([pingDatabase(), pingRedis()]);
     if (!dbOk || !redisOk) {
       res.status(503).json({ status: 'not_ready', db: dbOk, redis: redisOk });
       return;
     }
     res.status(200).json({ status: 'ready', db: true, redis: true });
+  });
+
+  app.get('/api/v1', (_req, res) => {
+    res.status(200).json({ service: 'becha-kena-api', version: 'v1', status: 'ok' });
   });
 
   app.get('/api/v1/locations', async (_req, res, next) => {
@@ -92,14 +99,28 @@ export function createApp(): express.Express {
     }
   });
 
+  app.get('/api/v1/users/:userId/public', async (req, res, next) => {
+    try {
+      const profile = await accountService.getPublicProfile(String(req.params.userId));
+      res.status(200).json(profile);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/account', accountRouter);
   app.use('/api/v1/kyc', kycRouter);
   app.use('/api/v1/listings', listingsRouter);
+  app.use('/api/v1/notifications', notificationRouter);
   app.use('/api/v1', billingRouter);
   app.use('/api/v1', chatRouter);
   app.use('/api/v1', safetyRouter);
   app.use('/api/v1/admin', adminRouter);
+
+  app.use((req, _res, next) => {
+    next(Errors.notFound(`Route ${req.method} ${req.originalUrl} not found`));
+  });
 
   app.use(errorMiddleware);
 

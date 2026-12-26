@@ -9,7 +9,7 @@ import { getRedis } from '../config/redis.js';
 import { Errors } from '../domain/errors/AppError.js';
 import { decryptField } from '../infrastructure/crypto/fieldCrypto.js';
 import { assertListingTransition } from '../domain/state-machines/listingStateMachine.js';
-import { kycGcsStorage } from '../infrastructure/storage/KycGcsStorageAdapter.js';
+import { kycS3Storage } from '../infrastructure/storage/KycS3StorageAdapter.js';
 import type { AdminRole, SessionCacheRecord } from '../middlewares/auth.mw.js';
 import { assertFourEyes, assertSegregationOfDuties } from '../middlewares/rbac.mw.js';
 import { AuditLogModel, OutboxEventModel } from '../repositories/models/audit.models.js';
@@ -145,12 +145,25 @@ export class AdminService {
     return claimed;
   }
 
-  public async getKycMedia(adminId: string, adminRole: string, submissionId: string, side: 'front' | 'back' | 'video') {
+  public async getKycMedia(
+    adminId: string,
+    adminRole: string,
+    submissionId: string,
+    side: 'selfie' | 'front' | 'back' | 'video',
+  ) {
     const sub = await KycSubmissionModel.findById(submissionId).lean();
     if (!sub) throw Errors.notFound('KYC submission not found');
 
-    const key = side === 'front' ? sub.front_key : side === 'back' ? sub.back_key : sub.video_key;
-    const signedUrl = await kycGcsStorage.getSignedReadUrl(key, 60);
+    const key =
+      side === 'selfie'
+        ? (sub.selfie_key ?? sub.front_key)
+        : side === 'front'
+          ? sub.front_key
+          : side === 'back'
+            ? sub.back_key
+            : sub.video_key;
+    if (!key) throw Errors.notFound(`KYC ${side} media not available for this submission`);
+    const signedUrl = await kycS3Storage.getSignedReadUrl(key, 60);
 
     await AuditLogModel.create({
       timestamp_utc: new Date(),
@@ -803,6 +816,13 @@ export class AdminService {
 
   public async listDisputes() {
     return NidDisputeModel.find({ is_open: true }).sort({ created_at: 1 }).lean();
+  }
+
+  public async listOpenInvoiceDisputes() {
+    return SellerFeeInvoiceModel.find({ 'dispute.status': 'OPEN' })
+      .sort({ 'dispute.opened_at': 1 })
+      .select('_id invoice_number seller_id listing_id total_bdt status dispute due_at')
+      .lean();
   }
 
   public async listFraudSignals() {

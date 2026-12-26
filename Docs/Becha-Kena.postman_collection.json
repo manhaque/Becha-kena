@@ -1,0 +1,786 @@
+{
+  "info": {
+    "name": "Becha-Kena API v1",
+    "_postman_id": "becha-kena-api-v1-collection",
+    "description": "Complete Postman v2.1 collection for Becha-Kena Express.js API (/api/v1). Includes sample requests, required headers (X-App-Version, X-Device-Fingerprint, X-Request-Id, Idempotency-Key), and automatic token capture scripts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "appVersion", "value": "1.0.0" },
+    { "key": "deviceFingerprint", "value": "postman-device-fp-001" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "deviceId", "value": "" },
+    { "key": "blockedUserId", "value": "" },
+    { "key": "submissionId", "value": "" },
+    { "key": "disputeId", "value": "" },
+    { "key": "listingId", "value": "" },
+    { "key": "threadId", "value": "" },
+    { "key": "invoiceId", "value": "" },
+    { "key": "confirmationId", "value": "" },
+    { "key": "caseId", "value": "" },
+    { "key": "proposalId", "value": "" },
+    { "key": "appealId", "value": "" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'X-App-Version', value: pm.variables.get('appVersion') || '1.0.0' });",
+          "pm.request.headers.upsert({ key: 'X-Device-Fingerprint', value: pm.variables.get('deviceFingerprint') || 'postman-device-fp-001' });",
+          "pm.request.headers.upsert({ key: 'X-Request-Id', value: pm.variables.replaceIn('{{$guid}}') });"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health & Locations",
+      "item": [
+        {
+          "name": "GET Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "GET Ready",
+          "request": { "method": "GET", "url": "{{baseUrl}}/ready" }
+        },
+        {
+          "name": "GET Active BD Locations",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/locations" }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth & Sessions",
+      "item": [
+        {
+          "name": "POST Request OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+8801711000001\",\n  \"purpose\": \"LOGIN\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/otp/request"
+          }
+        },
+        {
+          "name": "POST Verify OTP & Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.accessToken) pm.collectionVariables.set('accessToken', res.accessToken);",
+                  "if (res.refreshToken) pm.collectionVariables.set('refreshToken', res.refreshToken);",
+                  "if (res.sessionId) pm.collectionVariables.set('sessionId', res.sessionId);",
+                  "if (res.user && res.user._id) pm.collectionVariables.set('userId', res.user._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+8801711000001\",\n  \"otp\": \"123456\",\n  \"platform\": \"WEB\",\n  \"displayName\": \"Rahim Ahmed\",\n  \"consents\": [\n    { \"docType\": \"TERMS\", \"version\": \"1.0\" },\n    { \"docType\": \"PRIVACY\", \"version\": \"1.0\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/otp/verify"
+          }
+        },
+        {
+          "name": "GET CSRF Token",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/csrf"
+          }
+        },
+        {
+          "name": "POST Refresh Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.accessToken) pm.collectionVariables.set('accessToken', res.accessToken);",
+                  "if (res.refreshToken) pm.collectionVariables.set('refreshToken', res.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/token/refresh"
+          }
+        },
+        {
+          "name": "GET Active Sessions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/sessions"
+          }
+        },
+        {
+          "name": "DELETE Revoke Session",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/sessions/{{sessionId}}"
+          }
+        },
+        {
+          "name": "POST Step-Up Verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"otp\": \"123456\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/step-up/verify"
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        },
+        {
+          "name": "POST Logout All",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/logout-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Account, Devices & Blocks",
+      "item": [
+        {
+          "name": "GET My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/account/me"
+          }
+        },
+        {
+          "name": "PATCH Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_name\": \"Rahim Verified\",\n  \"default_city\": \"Dhaka\",\n  \"default_area\": \"Dhanmondi\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/account/me"
+          }
+        },
+        {
+          "name": "POST Register Device / FCM Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fingerprint_hash\": \"{{deviceFingerprint}}\",\n  \"platform\": \"WEB\",\n  \"fcm_token\": \"sample-fcm-token\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/account/devices"
+          }
+        },
+        {
+          "name": "GET Consents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/account/consents"
+          }
+        },
+        {
+          "name": "GET Blocked Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/account/blocks"
+          }
+        },
+        {
+          "name": "POST Block User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"blocked_user_id\": \"{{blockedUserId}}\"\n}" },
+            "url": "{{baseUrl}}/api/v1/account/blocks"
+          }
+        },
+        {
+          "name": "DELETE Unblock User",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/account/blocks/{{blockedUserId}}"
+          }
+        },
+        {
+          "name": "DELETE My Account (Step-Up Required)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/account/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Manual KYC & NID Disputes",
+      "item": [
+        {
+          "name": "POST Submit KYC (Multipart)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "nid_number", "value": "1234567890", "type": "text" },
+                { "key": "submission_type", "value": "NEW", "type": "text" },
+                { "key": "typed_full_name", "value": "Rahim Ahmed", "type": "text" },
+                { "key": "typed_dob", "value": "1996-05-15", "type": "text" },
+                { "key": "selfie", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/kyc/submissions"
+          }
+        },
+        {
+          "name": "GET Latest KYC Submission",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/kyc/submissions/latest"
+          }
+        },
+        {
+          "name": "POST Submit NID Dispute",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "nid_number", "value": "1234567890", "type": "text" },
+                { "key": "evidence", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/kyc/disputes"
+          }
+        },
+        {
+          "name": "GET Latest NID Dispute",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/kyc/disputes/latest"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Discovery & Listings",
+      "item": [
+        {
+          "name": "GET Search Public Listings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/listings?q=iPhone&category=SMARTPHONES&city=Dhaka&sort=newest&page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET My Seller Listings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/listings/mine"
+          }
+        },
+        {
+          "name": "GET Listing Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "POST Create Listing (Multipart, KYC Verified)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.listing && res.listing._id) pm.collectionVariables.set('listingId', res.listing._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "category", "value": "SMARTPHONES", "type": "text" },
+                { "key": "condition", "value": "LIKE_NEW", "type": "text" },
+                { "key": "title", "value": "iPhone 14 Pro 256GB Space Black", "type": "text" },
+                { "key": "description", "value": "Mint condition with official box and original cable.", "type": "text" },
+                { "key": "price_bdt", "value": "95000", "type": "text" },
+                { "key": "negotiable", "value": "true", "type": "text" },
+                { "key": "city", "value": "Dhaka", "type": "text" },
+                { "key": "area", "value": "Dhanmondi", "type": "text" },
+                { "key": "imei", "value": "356938035643809", "type": "text" },
+                { "key": "specs", "value": "{\"brand\":\"Apple\",\"model\":\"iPhone 14 Pro\"}", "type": "text" },
+                { "key": "photos", "type": "file", "src": "" },
+                { "key": "photos", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/listings"
+          }
+        },
+        {
+          "name": "PATCH Update Listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price_bdt\": 92000,\n  \"negotiable\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "POST Renew Expired Listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/listings/{{listingId}}/renew"
+          }
+        },
+        {
+          "name": "POST Mark Listing Sold",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/v1/listings/{{listingId}}/mark-sold"
+          }
+        },
+        {
+          "name": "POST Undo Sold (24h Window)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/listings/{{listingId}}/undo-sold"
+          }
+        },
+        {
+          "name": "DELETE Listing",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/listings/{{listingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Seller Billing & Webhooks",
+      "item": [
+        {
+          "name": "GET Seller Invoices",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/seller/invoices"
+          }
+        },
+        {
+          "name": "POST Initiate Fee Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"provider\": \"SSLCOMMERZ\"\n}" },
+            "url": "{{baseUrl}}/api/v1/seller/invoices/{{invoiceId}}/checkout"
+          }
+        },
+        {
+          "name": "POST Dispute Fee Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/seller/invoices/{{invoiceId}}/dispute"
+          }
+        },
+        {
+          "name": "POST Buyer Sale Confirmation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"CONFIRMED\"\n}" },
+            "url": "{{baseUrl}}/api/v1/sale-confirmations/{{confirmationId}}/respond"
+          }
+        },
+        {
+          "name": "POST Payment Webhook (SSLCommerz)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Signature", "value": "mock-valid-signature" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceNumber\": \"BK-2026-001001\",\n  \"gatewayTxId\": \"tx_postman_001\",\n  \"amountBdt\": 100,\n  \"status\": \"PAID\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/webhooks/payments/sslcommerz"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Chat",
+      "item": [
+        {
+          "name": "POST Get or Create Thread (T14)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.thread && res.thread._id) pm.collectionVariables.set('threadId', res.thread._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/listings/{{listingId}}/threads"
+          }
+        },
+        {
+          "name": "GET My Chat Threads",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/chats"
+          }
+        },
+        {
+          "name": "GET Thread Messages (afterSeq)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/chats/{{threadId}}/messages?afterSeq=0&limit=50"
+          }
+        },
+        {
+          "name": "POST Send Chat Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Is the phone still available?\",\n  \"client_msg_id\": \"{{$guid}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/chats/{{threadId}}/messages"
+          }
+        },
+        {
+          "name": "POST Mark Thread Read",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/chats/{{threadId}}/read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Safety Reports & Appeals",
+      "item": [
+        {
+          "name": "POST Submit Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_type\": \"LISTING\",\n  \"target_id\": \"{{listingId}}\",\n  \"reason_code\": \"SUSPECTED_SCAM\",\n  \"note\": \"Asked for advance bKash payment\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/reports"
+          }
+        },
+        {
+          "name": "GET My Appeals",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/appeals"
+          }
+        },
+        {
+          "name": "POST Submit Appeal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enforcement_type\": \"SUSPENSION\",\n  \"enforcement_id\": \"{{caseId}}\",\n  \"statement\": \"This was a misunderstanding; here is my explanation.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/appeals"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Admin Portal",
+      "item": [
+        {
+          "name": "POST Admin 2FA Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.accessToken) pm.collectionVariables.set('adminToken', res.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@bechakena.com\",\n  \"password\": \"ChangeMeStrong!2026\",\n  \"totp_code\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/auth/login"
+          }
+        },
+        {
+          "name": "GET Admin KYC Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/kyc/queue"
+          }
+        },
+        {
+          "name": "POST Claim KYC Submission",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/kyc/{{submissionId}}/claim"
+          }
+        },
+        {
+          "name": "GET KYC Signed Media (Selfie)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/kyc/{{submissionId}}/media/selfie"
+          }
+        },
+        {
+          "name": "POST Decide KYC (APPROVE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\",\n  \"verified_first_name\": \"Rahim\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/kyc/{{submissionId}}/decision"
+          }
+        },
+        {
+          "name": "GET Moderation Cases",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/moderation/cases"
+          }
+        },
+        {
+          "name": "POST Issue Strike (T9)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"case_id\": \"{{caseId}}\",\n  \"reason_code\": \"OFF_PLATFORM_SCAM\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/strikes"
+          }
+        },
+        {
+          "name": "POST Propose Permanent NID Ban",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_user_id\": \"{{userId}}\",\n  \"case_id\": \"{{caseId}}\",\n  \"justification\": \"Confirmed repeat scammer across listings\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/enforcement/ban-proposals"
+          }
+        },
+        {
+          "name": "POST Decide Ban Proposal (Four-Eyes, T7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVE\"\n}" },
+            "url": "{{baseUrl}}/api/v1/admin/enforcement/ban-proposals/{{proposalId}}/decide"
+          }
+        },
+        {
+          "name": "GET Audit Logs (Super Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/audit-logs?limit=50"
+          }
+        },
+        {
+          "name": "PATCH Update App Config (Super Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"key\": \"flat_fee_bdt\",\n  \"value\": 100\n}" },
+            "url": "{{baseUrl}}/api/v1/admin/config"
+          }
+        }
+      ]
+    }
+  ]
+}

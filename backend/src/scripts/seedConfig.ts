@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { logger } from '../config/logger.js';
 import { AppConfigModel } from '../repositories/models/identity.models.js';
@@ -29,7 +31,7 @@ export async function seedAppConfig(): Promise<void> {
   logger.info('Seeded app_config');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   connectDatabase()
     .then(() => seedAppConfig())
     .then(() => disconnectDatabase())

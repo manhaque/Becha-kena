@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-950: #140B33;
+  --color-brand-900: #1E1148;
+  --color-brand-700: #4C1D95;
+  --color-brand-600: #5B21B6;
+  --color-brand-100: #EDE9FE;
+  --color-accent-400: #C6F432;
+  --color-cream-50: #FBF8EF;
+  --color-cream-100: #F3EFE2;
+  --color-ink-900: #111827;
+  --color-ink-700: #374151;
+  --color-ink-500: #6B7280;
+  --color-danger-500: #EF4444;
+  --color-success-600: #059669;
+}
+
+html,
+body {
+  background-color: var(--color-cream-50);
+  color: var(--color-ink-900);
+}

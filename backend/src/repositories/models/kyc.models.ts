@@ -16,9 +16,13 @@ export interface IKycSubmission extends Document {
   nid_hash: string | null;
   nid_hash_key_v: number | null;
   nid_last4: string | null;
-  front_key: string;
-  back_key: string;
-  video_key: string;
+  verification_method: 'PORICHOY' | 'MANUAL_FALLBACK';
+  porichoy_tx_id: string | null;
+  porichoy_status: string | null;
+  selfie_key: string | null;
+  front_key: string | null;
+  back_key: string | null;
+  video_key: string | null;
   evidence_pack: {
     front_key: string;
     still_key: string;
@@ -70,9 +74,13 @@ const KycSubmissionSchema = new Schema<IKycSubmission>(
     nid_hash: { type: String, default: null },
     nid_hash_key_v: { type: Number, default: null },
     nid_last4: { type: String, default: null },
-    front_key: { type: String, required: true },
-    back_key: { type: String, required: true },
-    video_key: { type: String, required: true },
+    verification_method: { type: String, enum: ['PORICHOY', 'MANUAL_FALLBACK'], default: 'PORICHOY', required: true },
+    porichoy_tx_id: { type: String, default: null },
+    porichoy_status: { type: String, default: null },
+    selfie_key: { type: String, default: null },
+    front_key: { type: String, default: null },
+    back_key: { type: String, default: null },
+    video_key: { type: String, default: null },
     evidence_pack: {
       type: new Schema(
         {
@@ -84,8 +92,8 @@ const KycSubmissionSchema = new Schema<IKycSubmission>(
       ),
       default: null,
     },
-    challenge_code: { type: String, required: true },
-    challenge_expires_at: { type: Date, required: true },
+    challenge_code: { type: String, default: '0000' },
+    challenge_expires_at: { type: Date, default: () => new Date(Date.now() + 24 * 3600 * 1000) },
     typed_fields_encrypted: { type: String, default: null },
     admin_confirmed_fields_encrypted: { type: String, default: null },
     fields_purged_at: { type: Date, default: null },

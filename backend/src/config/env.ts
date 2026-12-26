@@ -25,8 +25,11 @@ const envSchema = z.object({
     .default('true'),
   KMS_MOCK_SECRET: z.string().default('dev-hmac-pepper-change-in-production'),
   GCP_KMS_KEY_RESOURCE: z.string().default(''),
-  GCS_KYC_BUCKET: z.string().default('becha-kyc-docs-dev'),
-  GCS_KMS_KEY_NAME: z.string().default(''),
+  AWS_REGION: z.string().default('ap-south-1'),
+  AWS_ACCESS_KEY_ID: z.string().default(''),
+  AWS_SECRET_ACCESS_KEY: z.string().default(''),
+  AWS_S3_KYC_BUCKET: z.string().default('becha-kyc-docs-dev'),
+  AWS_S3_KMS_KEY_ID: z.string().default(''),
 
   STORAGE_MOCK: z
     .string()
@@ -42,13 +45,23 @@ const envSchema = z.object({
     .string()
     .transform((v) => v === 'true')
     .default('true'),
+  SMS_PRIMARY_URL: z.string().default('https://sms-primary.invalid/v1/send'),
   SMS_PRIMARY_API_KEY: z.string().default(''),
+  SMS_FALLBACK_URL: z.string().default('https://sms-fallback.invalid/v1/send'),
   SMS_FALLBACK_API_KEY: z.string().default(''),
 
   FCM_MOCK: z
     .string()
     .transform((v) => v === 'true')
     .default('true'),
+
+  PORICHOY_MOCK: z
+    .string()
+    .transform((v) => v === 'true')
+    .default('true'),
+  PORICHOY_API_URL: z.string().default('https://api.porichoybd.com/api/v2/verifications/autofill'),
+  PORICHOY_API_KEY: z.string().default(''),
+  PORICHOY_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
 
   PAYMENT_MOCK: z
     .string()

@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { logger } from '../config/logger.js';
 import { LocationModel } from '../repositories/models/listing.models.js';
@@ -34,7 +36,7 @@ export async function seedLocations(): Promise<void> {
   logger.info({ count: BD_LOCATIONS.length }, 'Seeded BD locations');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   connectDatabase()
     .then(() => seedLocations())
     .then(() => disconnectDatabase())

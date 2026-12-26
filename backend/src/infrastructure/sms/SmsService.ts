@@ -46,12 +46,12 @@ export class SmsService {
     private readonly primary: ISmsProvider = new HttpSmsProvider(
       'bd-primary',
       env.SMS_PRIMARY_API_KEY,
-      'https://sms-primary.invalid/v1/send',
+      env.SMS_PRIMARY_URL,
     ),
     private readonly fallback: ISmsProvider = new HttpSmsProvider(
       'bd-fallback',
       env.SMS_FALLBACK_API_KEY,
-      'https://sms-fallback.invalid/v1/send',
+      env.SMS_FALLBACK_URL,
     ),
   ) {}
 

@@ -9,6 +9,27 @@ import { ListingImeiModel, ListingModel } from '../repositories/models/listing.m
 import { withTransaction } from '../repositories/transaction.js';
 
 export class AccountService {
+  public async getPublicProfile(userId: string) {
+    const user = await UserModel.findById(userId)
+      .select('display_name verified_first_name status created_at active_slot_count')
+      .lean();
+    if (!user || user.status === 'DELETED') {
+      throw Errors.notFound('User not found');
+    }
+    const activeCount = await ListingModel.countDocuments({
+      seller_id: user._id,
+      status: 'ACTIVE',
+      expires_at: { $gt: new Date() },
+    });
+    return {
+      display_name: user.display_name,
+      verified_first_name: user.verified_first_name,
+      is_verified: user.status === 'VERIFIED',
+      member_since: user.created_at,
+      active_listings_count: activeCount,
+    };
+  }
+
   public async getMe(userId: string) {
     const user = await UserModel.findById(userId)
       .select(

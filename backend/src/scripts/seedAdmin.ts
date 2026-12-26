@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import argon2 from 'argon2';
 import { authenticator } from 'otplib';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
@@ -28,7 +30,7 @@ export async function seedDefaultSuperAdmin(): Promise<void> {
   logger.info({ email, totpSecret }, 'Seeded default SUPER_ADMIN');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   connectDatabase()
     .then(() => seedDefaultSuperAdmin())
     .then(() => disconnectDatabase())

@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#140B33" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Becha-Kena — Interactive Project Demo & Presentation</title>
+  <style>
+    :root {
+      --brand-950: #140B33;
+      --brand-900: #1E1148;
+      --brand-700: #4C1D95;
+      --brand-600: #5B21B6;
+      --brand-500: #7C3AED;
+      --brand-100: #EDE9FE;
+      --accent-500: #A3D80F;
+      --accent-400: #C6F432;
+      --accent-100: #F4FCC6;
+      --cream-50: #FBF8EF;
+      --cream-100: #F3EFE2;
+      --ink-900: #111827;
+      --ink-700: #374151;
+      --ink-500: #6B7280;
+      --ink-300: #D1D5DB;
+      --danger-500: #EF4444;
+      --danger-100: #FEE2E2;
+      --warning-400: #FACC15;
+      --warning-100: #FEF9C3;
+      --success-600: #059669;
+      --success-100: #D1FAE5;
+      --shadow-card: 0 2px 12px -2px rgba(20, 11, 51, 0.08);
+      --shadow-card-hover: 0 12px 28px -8px rgba(20, 11, 51, 0.16);
+      --radius-card: 16px;
+      --radius-tile: 12px;
+      --font-sans: "Plus Jakarta Sans", "Hind Siliguri", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: #0F0924;
+      color: var(--ink-900);
+      overflow: hidden;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== PRESENTATION CHROME ===== */
+    .pres-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .pres-bar {
+      background: var(--brand-950);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+
+    .pres-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .pres-brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-400);
+      box-shadow: 0 0 10px rgba(198, 244, 50, 0.7);
+    }
+
+    .pres-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(198, 244, 50, 0.15);
+      color: var(--accent-400);
+      border: 1px solid rgba(198, 244, 50, 0.35);
+    }
+
+    .pres-steps {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 0;
+      min-width: 0;
+    }
+
+    .pres-steps::-webkit-scrollbar {
+      display: none;
+    }
+
+    .step-btn {
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .step-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .step-btn.active {
+      background: var(--accent-400);
+      color: var(--brand-950);
+      font-weight: 800;
+    }
+
+    .pres-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .chrome-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .chrome-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .chrome-btn.on {
+      background: var(--brand-600);
+      border-color: var(--accent-400);
+      color: var(--accent-400);
+    }
+
+    /* ===== STAGE / MOCK APP VIEWPORT ===== */
+    .stage {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background: var(--cream-50);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .stage.admin-mode {
+      background: #F4F3F8;
+    }
+
+    /* App Header (inside demo) */
+    .app-header {
+      background: var(--brand-950);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(20, 11, 51, 0.15);
+    }
+
+    .app-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .app-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .app-logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-400), var(--accent-500));
+      color: var(--brand-950);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .app-logo span.accent {
+      color: var(--accent-400);
+    }
+
+    .app-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .app-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-pill {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+
+    .nav-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .nav-pill.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--accent-400);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-accent {
+      background: var(--accent-400);
+      color: var(--brand-950);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-500);
+    }
+
+    .btn-primary {
+      background: var(--brand-700);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-600);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--brand-700);
+      border: 1.5px solid var(--brand-100);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--brand-500);
+      background: var(--brand-100);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-danger {
+      background: var(--danger-100);
+      color: #B91C1C;
+    }
+
+    .btn-danger:hover {
+      background: #FECACA;
+    }
+
+    .btn-success {
+      background: var(--success-100);
+      color: #065F46;
+    }
+
+    .btn-success:hover {
+      background: #A7F3D0;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 4px 12px 4px 5px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--brand-500);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-verified {
+      background: var(--success-100);
+      color: #065F46;
+    }
+
+    .badge-pending {
+      background: var(--warning-100);
+      color: #92400E;
+    }
+
+    .badge-danger {
+      background: var(--danger-100);
+      color: #991B1B;
+    }
+
+    .badge-purple {
+      background: var(--brand-100);
+      color: var(--brand-700);
+    }
+
+    .badge-lime {
+      background: var(--accent-100);
+      color: var(--brand-950);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, var(--brand-950) 0%, var(--brand-700) 65%, var(--brand-600) 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 30px 32px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow-card-hover);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(198, 244, 50, 0.22), transparent 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 10px 0 10px;
+    }
+
+    .hero p {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 14px;
+      line-height: 1.55;
+      max-width: 520px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-stat .num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent-400);
+    }
+
+    .hero-stat .lbl {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
+
+    /* ===== SEARCH & CATEGORIES ===== */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--ink-300);
+      background: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink-900);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--brand-600);
+      box-shadow: 0 0 0 3px rgba(91, 33, 182, 0.12);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+    }
+
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid var(--cream-100);
+      color: var(--ink-700);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--brand-500);
+      color: var(--brand-700);
+    }
+
+    .cat-pill.active {
+      background: var(--brand-950);
+      color: var(--accent-400);
+      border-color: var(--brand-950);
+    }
+
+    /* ===== CARDS & GRID ===== */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(20, 11, 51, 0.06);
+      overflow: hidden;
+    }
+
+    .card-pad {
+      padding: 20px;
+    }
+
+    .listing-card {
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .listing-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .listing-thumb {
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 46px;
+      font-weight: 800;
+    }
+
+    .listing-thumb .loc-tag {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(20, 11, 51, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .listing-thumb .ver-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+
+    .listing-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .listing-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--brand-950);
+      line-height: 1.3;
+    }
+
+    .listing-price {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--brand-700);
+    }
+
+    .listing-meta {
+      font-size: 12px;
+      color: var(--ink-500);
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ===== FORMS / LAYOUT ===== */
+    .auth-wrap {
+      max-width: 460px;
+      margin: 26px auto;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--brand-950);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-700);
+    }
+
+    .helper {
+      font-size: 12px;
+      color: var(--ink-500);
+      line-height: 1.45;
+    }
+
+    .upload-box {
+      border: 2px dashed var(--brand-500);
+      background: var(--brand-100);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      color: var(--brand-700);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .upload-box.done {
+      border-style: solid;
+      border-color: var(--success-600);
+      background: var(--success-100);
+      color: #065F46;
+    }
+
+    /* ===== CHAT ===== */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      min-height: 460px;
+    }
+
+    .thread-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--cream-100);
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .thread-item:hover {
+      background: var(--cream-50);
+    }
+
+    .thread-item.active {
+      background: var(--brand-100);
+      border-left: 4px solid var(--brand-700);
+    }
+
+    .chat-window {
+      display: flex;
+      flex-direction: column;
+      height: 480px;
+    }
+
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      background: var(--cream-50);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bubble {
+      max-width: 72%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .bubble.me {
+      align-self: flex-end;
+      background: var(--brand-700);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.them {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--ink-900);
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble .time {
+      display: block;
+      font-size: 10px;
+      opacity: 0.65;
+      margin-top: 4px;
+    }
+
+    .chat-input-bar {
+      padding: 12px;
+      border-top: 1px solid var(--cream-100);
+      display: flex;
+      gap: 8px;
+      background: #fff;
+    }
+
+    /* ===== TABLES ===== */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 520px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-500);
+      border-bottom: 1.5px solid var(--cream-100);
+      background: var(--cream-50);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--cream-100);
+      vertical-align: middle;
+    }
+
+    /* ===== DETAIL MODAL / VIEW ===== */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .detail-hero {
+      height: 280px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 86px;
+    }
+
+    /* ===== SPEAKER NOTES DRAWER ===== */
+    .notes-bar {
+      background: var(--brand-900);
+      color: #fff;
+      border-top: 2px solid var(--accent-400);
+      padding: 10px max(18px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .notes-hint {
+      font-size: 11px;
+      opacity: .7;
+      white-space: nowrap;
+    }
+
+    .notes-bar.hidden {
+      display: none;
+    }
+
+    .notes-label {
+      color: var(--accent-400);
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    /* ===== API LOG DRAWER ===== */
+    .api-drawer {
+      position: fixed;
+      right: 16px;
+      bottom: 68px;
+      width: 340px;
+      max-height: 260px;
+      background: #0F0924;
+      color: #E5E7EB;
+      border: 1px solid rgba(198, 244, 50, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11.5px;
+    }
+
+    .api-drawer.hidden {
+      display: none;
+    }
+
+    .api-drawer-head {
+      background: var(--brand-950);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--accent-400);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .api-log-list {
+      padding: 8px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .api-log-item {
+      line-height: 1.35;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+      padding-bottom: 5px;
+    }
+
+    .api-ok {
+      color: var(--accent-400);
+      font-weight: 700;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-host {
+      position: fixed;
+      top: 58px;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--brand-950);
+      color: #fff;
+      border-left: 4px solid var(--accent-400);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      max-width: 340px;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 9, 36, 0.65);
+      display: grid;
+      place-items: center;
+      z-index: 70;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 24px 22px;
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .chat-layout,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pres-badge {
+        display: none;
+      }
+
+      .pres-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+      }
+
+      .pres-steps {
+        order: 3;
+        width: 100%;
+        padding-bottom: 2px;
+      }
+
+      .pres-actions {
+        margin-left: auto;
+      }
+
+      .app-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 14px;
+      }
+
+      .app-nav {
+        width: 100%;
+        padding-bottom: 2px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .container {
+        padding: 14px 12px 32px;
+      }
+
+      .card-pad {
+        padding: 16px;
+      }
+
+      .hero {
+        padding: 20px 16px;
+        border-radius: 16px;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .hero h1 {
+        font-size: 22px;
+        line-height: 1.22;
+      }
+
+      .hero p {
+        font-size: 13px;
+      }
+
+      .hero-stat {
+        padding: 11px;
+      }
+
+      .hero-stat .num {
+        font-size: 18px;
+      }
+
+      .hero-stat .lbl {
+        font-size: 11px;
+      }
+
+      .app-logo {
+        font-size: 17px;
+        gap: 8px;
+      }
+
+      .app-logo-mark {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+        border-radius: 8px;
+      }
+
+      .app-header-actions {
+        gap: 6px;
+      }
+
+      .app-header-actions .btn-sm {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+
+      .user-chip {
+        padding: 3px 9px 3px 4px;
+        font-size: 11.5px;
+        max-width: 130px;
+      }
+
+      .user-chip span:nth-child(2) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .nav-pill {
+        padding: 6px 11px;
+        font-size: 12.5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .pres-brand {
+        font-size: 13px;
+      }
+
+      .step-btn {
+        padding: 5px 10px;
+        font-size: 11.5px;
+      }
+
+      .chrome-btn {
+        padding: 5px 8px;
+        font-size: 11.5px;
+      }
+
+      #fullscreenBtn {
+        display: none;
+      }
+
+      .input,
+      .select,
+      .textarea {
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+
+      .section-title {
+        font-size: 17px;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .listing-thumb {
+        height: 132px;
+        font-size: 40px;
+      }
+
+      .detail-hero {
+        height: 190px;
+        font-size: 64px;
+      }
+
+      .auth-wrap {
+        margin: 10px auto;
+      }
+
+      .chat-window {
+        height: 60dvh;
+        min-height: 360px;
+        max-height: 500px;
+      }
+
+      .bubble {
+        max-width: 86%;
+        font-size: 13px;
+      }
+
+      .thread-item {
+        padding: 10px 12px;
+      }
+
+      .table-wrap table {
+        font-size: 12px;
+        min-width: 480px;
+      }
+
+      th,
+      td {
+        padding: 9px 10px;
+      }
+
+      .notes-bar {
+        padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        font-size: 12px;
+        line-height: 1.4;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .notes-hint {
+        display: none;
+      }
+
+      .api-drawer {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        bottom: 12px;
+        max-height: 42dvh;
+      }
+
+      .toast-host {
+        top: max(10px, env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+      }
+
+      .toast {
+        max-width: none;
+        font-size: 12.5px;
+      }
+
+      .modal-card {
+        padding: 20px 16px;
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="pres-shell">
+    <!-- TOP PRESENTATION CONTROL BAR -->
+    <header class="pres-bar">
+      <div class="pres-brand">
+        <span class="dot"></span>
+        <span>Becha-Kena</span>
+        <span class="pres-badge">Interactive Demo</span>
+      </div>
+
+      <nav class="pres-steps" id="presSteps"></nav>
+
+      <div class="pres-actions">
+        <button class="chrome-btn" id="prevStepBtn" title="Previous (←)">←</button>
+        <button class="chrome-btn" id="nextStepBtn" title="Next (→)">→</button>
+        <button class="chrome-btn on" id="toggleNotesBtn" title="Toggle speaker notes">Notes</button>
+        <button class="chrome-btn" id="toggleApiBtn" title="Show simulated API calls">API Log</button>
+        <button class="chrome-btn" id="resetDemoBtn" title="Reset sample data">Reset</button>
+        <button class="chrome-btn" id="fullscreenBtn" title="Fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <!-- LIVE INTERACTIVE DEMO STAGE -->
+    <main class="stage" id="stage"></main>
+
+    <!-- SPEAKER NOTES BAR -->
+    <footer class="notes-bar" id="notesBar">
+      <div>
+        <div class="notes-label" id="notesTitle">Speaker Notes</div>
+        <div id="notesBody"></div>
+      </div>
+      <div class="notes-hint">Shortcuts: ← / → to switch slides</div>
+    </footer>
+  </div>
+
+  <!-- SIMULATED API LOG DRAWER -->
+  <aside class="api-drawer hidden" id="apiDrawer">
+    <div class="api-drawer-head">
+      <span>Simulated Backend API Activity</span>
+      <button class="chrome-btn" style="padding:2px 6px;font-size:10px;" id="closeApiBtn">✕</button>
+    </div>
+    <div class="api-log-list" id="apiLogList"></div>
+  </aside>
+
+  <!-- TOASTS -->
+  <div class="toast-host" id="toastHost"></div>
+
+  <!-- MOCK CHECKOUT MODAL -->
+  <div class="modal-backdrop hidden" id="checkoutModal">
+    <div class="modal-card" id="checkoutModalBody"></div>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id: 'home', label: '1. Home' },
+      { id: 'login', label: '2. Login (OTP)' },
+      { id: 'kyc', label: '3. KYC (NID)' },
+      { id: 'sell', label: '4. Sell Ad' },
+      { id: 'chats', label: '5. Chat' },
+      { id: 'billing', label: '6. Billing' },
+      { id: 'admin', label: '7. Admin Panel' },
+    ];
+
+    const SPEAKER_NOTES = {
+      home: {
+        title: 'Slide 1 — Marketplace Home (Verified Buyers & Sellers)',
+        text: 'এখানে ইউজাররা সরাসরি ভেরিফায়েড লিস্টিং দেখতে, সার্চ ও ক্যাটাগরি ফিল্টার করতে পারে। যেকোনো অ্যাডে ক্লিক করলে বিস্তারিত দেখা যায়, আর উপরে "Login" বা "Sell Now" ক্লিক করে ডেমো ফ্লোতে যাওয়া যায়।'
+      },
+      login: {
+        title: 'Slide 2 — Passwordless Phone OTP Login',
+        text: 'বাংলাদেশি মোবাইল নম্বর দিয়ে OTP-ভিত্তিক সিকিউর লগইন (Argon2 + JWT + HttpOnly Cookie + CSRF)। ডেমোতে যেকোনো নম্বর দিয়ে "Send OTP" ক্লিক করলে সাথে সাথে কোড (123456) জেনারেট হবে।'
+      },
+      kyc: {
+        title: 'Slide 3 — NID KYC Verification (Porichoy API + S3 KMS)',
+        text: 'বিক্রেতাকে অ্যাড পোস্ট করার আগে জাতীয় পরিচয়পত্র (NID) ভেরিফাই করতে হয়। এটি ফ্রড ও ফেক সেলার কমায়। ডেমোতে ফর্ম সাবমিট করলে সাথে সাথে "Verified Seller ✓" ব্যাজ অ্যাক্টিভ হয়ে যাবে।'
+      },
+      sell: {
+        title: 'Slide 4 — Create Listing (+ IMEI Theft Check)',
+        text: 'মোবাইল ফোনের জন্য IMEI নম্বর যাচাই করা হয় (চুরি হওয়া ফোন ব্লক করতে)। ফর্ম সাবমিট করলে অ্যাডটি লাইভ হোমপেজে যুক্ত হবে এবং ৳100 ফ্ল্যাট সেলার ফি ইনভয়েস তৈরি হবে।'
+      },
+      detail: {
+        title: 'Listing Detail — Direct Seller Chat & Safety',
+        text: 'প্রতিটি অ্যাডে সেলারের KYC ব্যাজ, লোকেশন, অবস্থা এবং সরাসরি চ্যাট করার অপশন আছে। "Chat with Seller" ক্লিক করলে রিয়েল-টাইম Socket.io চ্যাট ডেমো চালু হবে।'
+      },
+      chats: {
+        title: 'Slide 5 — Real-Time Buyer–Seller Chat',
+        text: 'ফোন নম্বর এক্সপোজ না করেই অ্যাপের ভেতর নিরাপদে দরদাম ও যোগাযোগ করা যায়। মেসেজ লিখে পাঠান—সাথে সাথে বিক্রেতার অটো-রিপ্লাই দেখতে পাবেন!'
+      },
+      billing: {
+        title: 'Slide 6 — Flat Seller Fee Billing (bKash / SSLCommerz)',
+        text: 'কমিশন ছাড়াই প্রতি লিস্টিংয়ে ফ্ল্যাট ৳100 ফি (স্বচ্ছ ইনভয়েস সিস্টেম)। "Pay Now" বাটনে ক্লিক করে মক পেমেন্ট কমপ্লিট করুন—স্ট্যাটাস সাথে সাথে PAID হয়ে যাবে।'
+      },
+      admin: {
+        title: 'Slide 7 — Admin Panel (2FA Protected)',
+        text: 'অ্যাডমিনরা এখান থেকে পেন্ডিং KYC রিভিউ, লিস্টিং মডারেশন এবং ফ্রড/IMEI অ্যালার্ট ম্যানেজ করতে পারে। "Approve" বা "Remove" বাটনে ক্লিক করলে ডেটা লাইভ আপডেট হয়।'
+      }
+    };
+
+    const CATEGORIES = ['All', 'Mobiles', 'Laptops', 'Bikes', 'Electronics', 'Furniture'];
+
+    function createInitialState() {
+      return {
+        view: 'home',
+        selectedListingId: null,
+        search: '',
+        category: 'All',
+        showNotes: true,
+        showApi: false,
+        apiLogs: [
+          { method: 'GET', path: '/api/v1/health', status: 200, note: 'MongoDB & API ready' },
+          { method: 'GET', path: '/api/v1/listings?limit=6', status: 200, note: 'Loaded 6 verified listings' },
+        ],
+        user: {
+          loggedIn: false,
+          name: 'Guest',
+          phone: '',
+          kycStatus: 'UNVERIFIED', // UNVERIFIED | PENDING | VERIFIED
+          nidMasked: '',
+        },
+        loginFlow: {
+          step: 'phone', // phone | otp
+          phone: '01711223344',
+          generatedOtp: '123456',
+          otpInput: '',
+        },
+        kycFlow: {
+          nid: '19952691234567890',
+          dob: '1995-05-14',
+          frontUploaded: false,
+          backUploaded: false,
+          selfieDone: false,
+        },
+        listings: [
+          {
+            id: 'ad-1',
+            title: 'iPhone 15 Pro Max 256GB (Natural Titanium)',
+            category: 'Mobiles',
+            price: 128000,
+            condition: 'Used — Like New',
+            location: 'Dhanmondi, Dhaka',
+            seller: 'Tanvir Ahmed',
+            verified: true,
+            emoji: '📱',
+            bg: 'linear-gradient(135deg, #EDE9FE, #DDD6FE)',
+            imei: '356938035643809',
+            desc: 'Box, original cable, 94% battery health. Purchased from Apple Authorized Store. No scratches.',
+            status: 'LIVE',
+          },
+          {
+            id: 'ad-2',
+            title: 'MacBook Air M2 13" (8GB / 256GB)',
+            category: 'Laptops',
+            price: 96500,
+            condition: 'Used — Excellent',
+            location: 'Banani, Dhaka',
+            seller: 'Nusrat Jahan',
+            verified: true,
+            emoji: '💻',
+            bg: 'linear-gradient(135deg, #F4FCC6, #D9F99D)',
+            imei: '',
+            desc: 'Midnight color, cycle count only 42. Original 30W MagSafe charger and box included.',
+            status: 'LIVE',
+          },
+          {
+            id: 'ad-3',
+            title: 'Yamaha FZ-S Fi V3 (2023 Model)',
+            category: 'Bikes',
+            price: 215000,
+            condition: 'Used — Good',
+            location: 'Uttara, Dhaka',
+            seller: 'Rakibul Hasan',
+            verified: true,
+            emoji: '🏍️',
+            bg: 'linear-gradient(135deg, #DBEAFE, #BFDBFE)',
+            imei: '',
+            desc: '12,000 km driven, Dhaka Metro papers updated till 2027. Single owner, fresh condition.',
+            status: 'LIVE',
+          },
+          {
+            id: 'ad-4',
+            title: 'Sony WH-1000XM5 Noise Cancelling',
+            category: 'Electronics',
+            price: 29500,
+            condition: 'Brand New Sealed',
+            location: 'GEC Circle, Chattogram',
+            seller: 'Farhan Kabir',
+            verified: true,
+            emoji: '🎧',
+            bg: 'linear-gradient(135deg, #FCE7F3, #FBCFE8)',
+            imei: '',
+            desc: 'Factory sealed unit with carrying case and 1 year international warranty.',
+            status: 'LIVE',
+          },
+          {
+            id: 'ad-5',
+            title: 'Samsung Galaxy S24 Ultra 512GB',
+            category: 'Mobiles',
+            price: 112000,
+            condition: 'Used — Like New',
+            location: 'Zindabazar, Sylhet',
+            seller: 'Mehedi Islam',
+            verified: true,
+            emoji: '📲',
+            bg: 'linear-gradient(135deg, #E0E7FF, #C7D2FE)',
+            imei: '354892109482311',
+            desc: 'Titanium Gray, official invoice available. IMEI checked clean on Becha-Kena registry.',
+            status: 'LIVE',
+          },
+          {
+            id: 'ad-6',
+            title: 'Teak Wood Study Table & Ergonomic Chair',
+            category: 'Furniture',
+            price: 18500,
+            condition: 'Used — Good',
+            location: 'Gulshan, Dhaka',
+            seller: 'Sadia Rahman',
+            verified: true,
+            emoji: '🪑',
+            bg: 'linear-gradient(135deg, #FEF3C7, #FDE68A)',
+            imei: '',
+            desc: 'Solid teak wood desk (4ft x 2ft) paired with breathable mesh ergonomic chair.',
+            status: 'LIVE',
+          },
+        ],
+        activeThreadId: 'th-1',
+        threads: [
+          {
+            id: 'th-1',
+            listingTitle: 'iPhone 15 Pro Max 256GB',
+            peer: 'Tanvir Ahmed',
+            messages: [
+              { from: 'them', text: 'Assalamu alaikum! Yes, the phone is still available with box and receipt.', time: '10:12 AM' },
+              { from: 'me', text: 'What is the battery health and your last price?', time: '10:14 AM' },
+              { from: 'them', text: 'Battery health is 94%. Slightly negotiable if you visit Dhanmondi today.', time: '10:15 AM' },
+            ],
+          },
+          {
+            id: 'th-2',
+            listingTitle: 'MacBook Air M2 13"',
+            peer: 'Nusrat Jahan',
+            messages: [
+              { from: 'them', text: 'Hi! Cycle count is 42, zero dents. Feel free to inspect before buying.', time: 'Yesterday' },
+            ],
+          },
+        ],
+        invoices: [
+          { id: 'INV-1041', listing: 'iPhone 15 Pro Max 256GB', amount: 100, status: 'PAID', method: 'bKash', date: '22 Dec 2026' },
+          { id: 'INV-1042', listing: 'MacBook Air M2 13"', amount: 100, status: 'UNPAID', method: '—', date: '25 Dec 2026' },
+        ],
+        adminKycQueue: [
+          { id: 'kyc-101', name: 'Ariful Islam', phone: '01812-334455', nid: '1993****8821', score: '96% Match', status: 'PENDING' },
+          { id: 'kyc-102', name: 'Tasnim Akter', phone: '01911-778899', nid: '1998****4410', score: '91% Match', status: 'PENDING' },
+          { id: 'kyc-103', name: 'Shakib Hossain', phone: '01677-112200', nid: '1989****1209', score: '54% Review', status: 'PENDING' },
+        ],
+        fraudSignals: [
+          { id: 'frd-1', type: 'IMEI_DUPLICATE', detail: 'IMEI 35990123... submitted by 2 accounts', severity: 'HIGH' },
+          { id: 'frd-2', type: 'RAPID_RELIST', detail: 'Account 01755-****21 relisted 4 ads in 10 min', severity: 'MEDIUM' },
+        ],
+      };
+    }
+
+    let state = createInitialState();
+
+    function fmtBdt(n) {
+      return '৳' + Number(n || 0).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toast(msg) {
+      const host = document.getElementById('toastHost');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      host.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function logApi(method, path, status, note) {
+      state.apiLogs.unshift({ method, path, status, note });
+      state.apiLogs = state.apiLogs.slice(0, 12);
+      renderApiDrawer();
+    }
+
+    function go(view) {
+      state.view = view;
+      render();
+      document.getElementById('stage').scrollTop = 0;
+    }
+
+    function renderPresBar() {
+      const nav = document.getElementById('presSteps');
+      nav.innerHTML = STEPS.map(s => {
+        const isActive = state.view === s.id || (s.id === 'home' && state.view === 'detail');
+        return `<button class="step-btn ${isActive ? 'active' : ''}" data-go="${s.id}">${s.label}</button>`;
+      }).join('');
+      nav.querySelectorAll('[data-go]').forEach(btn => {
+        btn.onclick = () => go(btn.dataset.go);
+      });
+      const activeStepBtn = nav.querySelector('.step-btn.active');
+      if (activeStepBtn && activeStepBtn.scrollIntoView) {
+        activeStepBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      const notes = SPEAKER_NOTES[state.view] || SPEAKER_NOTES.home;
+      document.getElementById('notesTitle').textContent = notes.title;
+      document.getElementById('notesBody').textContent = notes.text;
+      document.getElementById('notesBar').classList.toggle('hidden', !state.showNotes);
+      document.getElementById('toggleNotesBtn').classList.toggle('on', state.showNotes);
+      document.getElementById('toggleApiBtn').classList.toggle('on', state.showApi);
+    }
+
+    function renderApiDrawer() {
+      const drawer = document.getElementById('apiDrawer');
+      drawer.classList.toggle('hidden', !state.showApi);
+      const list = document.getElementById('apiLogList');
+      list.innerHTML = state.apiLogs.map(l => `
+        <div class="api-log-item">
+          <span class="api-ok">${l.status}</span> <strong>${l.method}</strong> ${escapeHtml(l.path)}
+          <div style="opacity:.7;">${escapeHtml(l.note)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAppHeader() {
+      const u = state.user;
+      const isAdmin = state.view === 'admin';
+      return `
+        <header class="app-header">
+          <div class="app-header-top">
+            <div class="app-logo" id="logoHomeBtn">
+              <div class="app-logo-mark">BK</div>
+              <span>Becha<span class="accent">-Kena</span></span>
+            </div>
+            <div class="app-header-actions">
+              <button class="btn btn-accent btn-sm" data-nav="sell">+ Sell</button>
+              ${u.loggedIn ? `
+                <div class="user-chip" id="userChipBtn" title="Click to logout">
+                  <span class="avatar">${escapeHtml(u.name.charAt(0).toUpperCase())}</span>
+                  <span>${escapeHtml(u.name)}</span>
+                  ${u.kycStatus === 'VERIFIED' ? '<span style="color:#C6F432;">✓</span>' : ''}
+                </div>
+              ` : `
+                <button class="btn btn-ghost btn-sm" data-nav="login">Login</button>
+              `}
+            </div>
+          </div>
+          <nav class="app-nav">
+            <button class="nav-pill ${state.view === 'home' || state.view === 'detail' ? 'active' : ''}" data-nav="home">Browse</button>
+            <button class="nav-pill ${state.view === 'kyc' ? 'active' : ''}" data-nav="kyc">KYC</button>
+            <button class="nav-pill ${state.view === 'chats' ? 'active' : ''}" data-nav="chats">Chats</button>
+            <button class="nav-pill ${state.view === 'billing' ? 'active' : ''}" data-nav="billing">Billing</button>
+            <button class="nav-pill ${isAdmin ? 'active' : ''}" data-nav="admin">Admin</button>
+          </nav>
+        </header>
+      `;
+    }
+
+    function renderHome() {
+      const q = state.search.trim().toLowerCase();
+      const liveListings = state.listings.filter(item => {
+        if (item.status !== 'LIVE') return false;
+        if (state.category !== 'All' && item.category !== state.category) return false;
+        if (q && !(`${item.title} ${item.location} ${item.category}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      return `
+        <div class="container">
+          <section class="hero">
+            <div>
+              <span class="badge badge-lime">Bangladesh's Verified Marketplace</span>
+              <h1>Buy & Sell Safely with Verified NID Sellers</h1>
+              <p>Zero scams, built-in stolen IMEI checks, real-time private chat, and a transparent ৳100 flat seller fee — no hidden commission.</p>
+              <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;">
+                <button class="btn btn-accent" data-nav="sell">+ Post an Ad (Demo)</button>
+                <button class="btn btn-ghost" data-nav="${state.user.loggedIn ? 'kyc' : 'login'}">
+                  ${state.user.loggedIn ? 'Verify NID (KYC)' : 'Login with Phone OTP'}
+                </button>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <div class="num">${state.listings.filter(x => x.status === 'LIVE').length}</div>
+                <div class="lbl">Active Demo Listings</div>
+              </div>
+              <div class="hero-stat">
+                <div class="num">৳100</div>
+                <div class="lbl">Flat Listing Fee</div>
+              </div>
+              <div class="hero-stat">
+                <div class="num">100%</div>
+                <div class="lbl">NID-Verified Sellers</div>
+              </div>
+              <div class="hero-stat">
+                <div class="num">IMEI</div>
+                <div class="lbl">Stolen Phone Shield</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="search-row">
+            <input class="input" id="searchInput" style="flex:1;min-width:220px;" placeholder="Search phones, laptops, bikes, or city (e.g. Dhaka)..." value="${escapeHtml(state.search)}" />
+            <button class="btn btn-primary" id="searchClearBtn">Clear</button>
+          </div>
+
+          <div class="cat-pills">
+            ${CATEGORIES.map(c => `<button class="cat-pill ${state.category === c ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}
+          </div>
+
+          <div class="section-title">
+            <span>Fresh Verified Listings</span>
+            <span class="helper">${liveListings.length} items found</span>
+          </div>
+
+          ${liveListings.length === 0 ? `
+            <div class="card card-pad" style="text-align:center;">
+              <p style="font-weight:700;margin-bottom:6px;">No matching listings</p>
+              <p class="helper">Try clearing your search or selecting "All" categories.</p>
+            </div>
+          ` : `
+            <div class="grid-3">
+              ${liveListings.map(item => `
+                <article class="card listing-card" data-open-listing="${item.id}">
+                  <div class="listing-thumb" style="background:${item.bg};">
+                    <span>${item.emoji}</span>
+                    <span class="loc-tag">${escapeHtml(item.location)}</span>
+                    ${item.verified ? `<span class="badge badge-verified ver-tag">✓ KYC</span>` : ''}
+                  </div>
+                  <div class="listing-body">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <span class="badge badge-purple">${escapeHtml(item.category)}</span>
+                      <span class="helper">${escapeHtml(item.condition)}</span>
+                    </div>
+                    <h3 class="listing-title">${escapeHtml(item.title)}</h3>
+                    <div class="listing-price">${fmtBdt(item.price)}</div>
+                    <div class="listing-meta">
+                      <span>Seller: <strong>${escapeHtml(item.seller)}</strong></span>
+                      <span style="color:var(--brand-700);font-weight:700;">View →</span>
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderDetail() {
+      const item = state.listings.find(x => x.id === state.selectedListingId) || state.listings[0];
+      return `
+        <div class="container">
+          <button class="btn btn-outline btn-sm" style="margin-bottom:16px;" data-nav="home">← Back to Listings</button>
+          <div class="card card-pad">
+            <div class="detail-grid">
+              <div>
+                <div class="detail-hero" style="background:${item.bg};">${item.emoji}</div>
+                <div style="margin-top:16px;">
+                  <h3 style="font-size:15px;font-weight:800;margin-bottom:6px;">Description</h3>
+                  <p class="helper" style="font-size:14px;">${escapeHtml(item.desc)}</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <span class="badge badge-purple">${escapeHtml(item.category)}</span>
+                  <span class="badge badge-verified">✓ NID Verified Seller</span>
+                  ${item.imei ? `<span class="badge badge-lime">✓ IMEI Clean</span>` : ''}
+                </div>
+                <h1 style="font-size:24px;font-weight:900;color:var(--brand-950);line-height:1.25;">${escapeHtml(item.title)}</h1>
+                <div style="font-size:30px;font-weight:900;color:var(--brand-700);">${fmtBdt(item.price)}</div>
+                <div class="card" style="background:var(--cream-50);padding:14px;">
+                  <div style="font-size:13px;margin-bottom:4px;"><strong>Condition:</strong> ${escapeHtml(item.condition)}</div>
+                  <div style="font-size:13px;margin-bottom:4px;"><strong>Location:</strong> ${escapeHtml(item.location)}</div>
+                  <div style="font-size:13px;"><strong>Seller:</strong> ${escapeHtml(item.seller)}</div>
+                  ${item.imei ? `<div style="font-size:12px;color:var(--success-600);margin-top:6px;font-weight:700;">IMEI Registry: ${escapeHtml(item.imei)} (Not reported stolen)</div>` : ''}
+                </div>
+                <button class="btn btn-primary btn-block" id="startChatBtn">💬 Chat with Seller</button>
+                <button class="btn btn-outline btn-block" id="reportAdBtn">⚑ Report Listing (Moderation Demo)</button>
+                <p class="helper">Safety tip: Meet in a public place and verify the device before payment.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLogin() {
+      const f = state.loginFlow;
+      return `
+        <div class="container">
+          <div class="auth-wrap">
+            <div class="card card-pad">
+              <span class="badge badge-purple" style="margin-bottom:10px;">Secure OTP Login</span>
+              <h1 style="font-size:24px;font-weight:900;color:var(--brand-950);margin-bottom:6px;">
+                ${f.step === 'phone' ? 'Sign in to Becha-Kena' : 'Enter 6-Digit OTP'}
+              </h1>
+              <p class="helper" style="margin-bottom:18px;">
+                ${f.step === 'phone'
+          ? 'Enter any Bangladeshi mobile number to receive a simulated SMS OTP code.'
+          : `We sent a demo SMS code to <strong>${escapeHtml(f.phone)}</strong>. Use code <strong>${f.generatedOtp}</strong>.`}
+              </p>
+
+              ${f.step === 'phone' ? `
+                <form id="phoneForm">
+                  <div class="field">
+                    <label>Mobile Number (+880)</label>
+                    <input class="input" id="phoneInput" value="${escapeHtml(f.phone)}" placeholder="017XXXXXXXX" required />
+                  </div>
+                  <div class="field">
+                    <label>Display Name (for demo)</label>
+                    <input class="input" id="demoNameInput" value="${escapeHtml(state.user.loggedIn ? state.user.name : 'Hillo Rahman')}" required />
+                  </div>
+                  <button class="btn btn-primary btn-block" type="submit">Send OTP Code →</button>
+                </form>
+              ` : `
+                <form id="otpForm">
+                  <div class="field">
+                    <label>6-Digit Verification Code</label>
+                    <input class="input" id="otpInput" maxlength="6" placeholder="123456" value="${escapeHtml(f.otpInput)}" style="letter-spacing:0.35em;font-weight:800;text-align:center;font-size:18px;" required />
+                  </div>
+                  <button class="btn btn-accent btn-block" type="submit">Verify & Sign In ✓</button>
+                  <button class="btn btn-outline btn-block" type="button" id="backToPhoneBtn" style="margin-top:8px;">Change Number</button>
+                </form>
+                <div style="margin-top:12px;padding:10px;border-radius:10px;background:var(--accent-100);font-size:12px;color:var(--brand-950);font-weight:700;">
+                  Demo SMS Inbox: Your Becha-Kena OTP is <span style="text-decoration:underline;">${f.generatedOtp}</span>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKyc() {
+      const k = state.kycFlow;
+      const verified = state.user.kycStatus === 'VERIFIED';
+      return `
+        <div class="container" style="max-width:760px;">
+          <div class="section-title">
+            <span>Seller Identity Verification (NID KYC)</span>
+            <span class="badge ${verified ? 'badge-verified' : 'badge-pending'}">
+              ${verified ? '✓ VERIFIED SELLER' : state.user.kycStatus}
+            </span>
+          </div>
+
+          <div class="card card-pad">
+            ${verified ? `
+              <div style="text-align:center;padding:24px 10px;">
+                <div style="font-size:52px;margin-bottom:8px;">🛡️</div>
+                <h2 style="font-size:22px;font-weight:900;color:var(--success-600);">NID Verified Successfully!</h2>
+                <p class="helper" style="max-width:440px;margin:8px auto 18px;">
+                  Matched via Porichoy API mock & stored encrypted in S3 KMS bucket. Masked NID: <strong>${escapeHtml(state.user.nidMasked)}</strong>
+                </p>
+                <button class="btn btn-accent" data-nav="sell">Proceed to Create Listing →</button>
+              </div>
+            ` : `
+              <p class="helper" style="margin-bottom:16px;">
+                To protect buyers from fraud, every seller completes a one-time NID check (Porichoy API + encrypted document upload).
+              </p>
+              <form id="kycForm">
+                <div class="grid-2">
+                  <div class="field">
+                    <label>NID Number (10 or 17 digits)</label>
+                    <input class="input" id="nidInput" value="${escapeHtml(k.nid)}" required />
+                  </div>
+                  <div class="field">
+                    <label>Date of Birth</label>
+                    <input class="input" type="date" id="dobInput" value="${escapeHtml(k.dob)}" required />
+                  </div>
+                </div>
+                <div class="grid-3" style="margin-bottom:16px;">
+                  <div class="upload-box ${k.frontUploaded ? 'done' : ''}" id="upFront">
+                    ${k.frontUploaded ? '✓ NID Front Uploaded' : '📄 Click to Upload NID Front'}
+                  </div>
+                  <div class="upload-box ${k.backUploaded ? 'done' : ''}" id="upBack">
+                    ${k.backUploaded ? '✓ NID Back Uploaded' : '📄 Click to Upload NID Back'}
+                  </div>
+                  <div class="upload-box ${k.selfieDone ? 'done' : ''}" id="upSelfie">
+                    ${k.selfieDone ? '✓ Liveness Selfie OK' : '🤳 Click for Selfie Check'}
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Verify via Porichoy & Activate Seller Badge</button>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSell() {
+      return `
+        <div class="container" style="max-width:780px;">
+          <div class="section-title">
+            <span>Post a New Listing</span>
+            <span class="badge badge-lime">Flat Fee: ৳100</span>
+          </div>
+          <div class="card card-pad">
+            <form id="sellForm">
+              <div class="field">
+                <label>Ad Title</label>
+                <input class="input" id="adTitle" placeholder="e.g. Google Pixel 8 Pro 128GB" value="Google Pixel 8 Pro 128GB (Obsidian)" required />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Category</label>
+                  <select class="select" id="adCategory">
+                    ${CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Price (BDT)</label>
+                  <input class="input" type="number" id="adPrice" value="68500" min="100" required />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Condition</label>
+                  <select class="select" id="adCondition">
+                    <option>Used — Like New</option>
+                    <option>Used — Excellent</option>
+                    <option>Brand New Sealed</option>
+                    <option>Used — Good</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Location</label>
+                  <input class="input" id="adLocation" value="Mirpur, Dhaka" required />
+                </div>
+              </div>
+              <div class="field">
+                <label>IMEI Number (Optional — Checked against Stolen Registry)</label>
+                <input class="input" id="adImei" placeholder="15-digit IMEI for mobile phones" value="358912345678901" />
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <textarea class="textarea" id="adDesc">Mint condition, original box and charger included. Ready for inspection at Mirpur DOHS.</textarea>
+              </div>
+              <div style="background:var(--cream-50);padding:12px 14px;border-radius:12px;margin-bottom:16px;font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+                <span>Publishing creates a <strong>৳100 flat fee</strong> invoice (0% commission).</span>
+                <span class="badge ${state.user.kycStatus === 'VERIFIED' ? 'badge-verified' : 'badge-pending'}">
+                  ${state.user.kycStatus === 'VERIFIED' ? '✓ Verified Seller' : 'Demo Mode'}
+                </span>
+              </div>
+              <button class="btn btn-accent btn-block" type="submit">Publish Listing Live →</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChats() {
+      const active = state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+      return `
+        <div class="container">
+          <div class="section-title">
+            <span>Buyer–Seller Private Chat</span>
+            <span class="badge badge-purple">Socket.io Real-Time Demo</span>
+          </div>
+          <div class="chat-layout">
+            <div class="card">
+              <div style="padding:12px 14px;border-bottom:1px solid var(--cream-100);font-weight:800;font-size:13px;color:var(--brand-950);">
+                Conversations (${state.threads.length})
+              </div>
+              ${state.threads.map(th => `
+                <div class="thread-item ${th.id === active.id ? 'active' : ''}" data-thread="${th.id}">
+                  <div style="font-weight:800;font-size:13.5px;color:var(--brand-950);">${escapeHtml(th.peer)}</div>
+                  <div class="helper" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(th.listingTitle)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="card chat-window">
+              <div style="padding:12px 16px;border-bottom:1px solid var(--cream-100);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-weight:800;font-size:14px;">${escapeHtml(active.peer)} <span class="badge badge-verified" style="margin-left:4px;">✓ KYC</span></div>
+                  <div class="helper">${escapeHtml(active.listingTitle)}</div>
+                </div>
+                <span class="helper">Online</span>
+              </div>
+              <div class="chat-msgs" id="chatMsgs">
+                ${active.messages.map(m => `
+                  <div class="bubble ${m.from}">
+                    ${escapeHtml(m.text)}
+                    <span class="time">${escapeHtml(m.time)}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <form class="chat-input-bar" id="chatForm">
+                <input class="input" id="chatInput" placeholder="Write a message (e.g. Is 120k okay?)..." autocomplete="off" />
+                <button class="btn btn-primary" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBilling() {
+      const paidTotal = state.invoices.filter(i => i.status === 'PAID').reduce((a, b) => a + b.amount, 0);
+      const unpaidTotal = state.invoices.filter(i => i.status !== 'PAID').reduce((a, b) => a + b.amount, 0);
+      return `
+        <div class="container">
+          <div class="section-title">
+            <span>Seller Fee Billing</span>
+            <span class="badge badge-purple">Flat ৳100 / Ad • 0% Commission</span>
+          </div>
+          <div class="grid-3" style="margin-bottom:18px;">
+            <div class="card card-pad">
+              <div class="helper">Total Paid</div>
+              <div style="font-size:26px;font-weight:900;color:var(--success-600);margin-top:4px;">${fmtBdt(paidTotal)}</div>
+            </div>
+            <div class="card card-pad">
+              <div class="helper">Pending Due</div>
+              <div style="font-size:26px;font-weight:900;color:var(--danger-500);margin-top:4px;">${fmtBdt(unpaidTotal)}</div>
+            </div>
+            <div class="card card-pad">
+              <div class="helper">Total Invoices</div>
+              <div style="font-size:26px;font-weight:900;color:var(--brand-950);margin-top:4px;">${state.invoices.length}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice ID</th>
+                    <th>Listing</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.invoices.map(inv => `
+                    <tr>
+                      <td><strong>${escapeHtml(inv.id)}</strong></td>
+                      <td>${escapeHtml(inv.listing)}</td>
+                      <td>${escapeHtml(inv.date)}</td>
+                      <td><strong>${fmtBdt(inv.amount)}</strong></td>
+                      <td>${escapeHtml(inv.method)}</td>
+                      <td><span class="badge ${inv.status === 'PAID' ? 'badge-verified' : 'badge-pending'}">${inv.status}</span></td>
+                      <td>
+                        ${inv.status === 'PAID'
+          ? '<span class="helper">Receipt ready</span>'
+          : `<button class="btn btn-accent btn-sm" data-pay-inv="${inv.id}">Pay Now</button>`}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdmin() {
+      const pendingKyc = state.adminKycQueue.filter(x => x.status === 'PENDING').length;
+      const liveAds = state.listings.filter(x => x.status === 'LIVE').length;
+      return `
+        <div class="container">
+          <div class="section-title">
+            <span>Admin Operations Panel (2FA Protected)</span>
+            <span class="badge badge-danger">SUPER_ADMIN</span>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="card card-pad">
+              <div class="helper">Pending KYC</div>
+              <div style="font-size:26px;font-weight:900;color:var(--brand-700);">${pendingKyc}</div>
+            </div>
+            <div class="card card-pad">
+              <div class="helper">Live Listings</div>
+              <div style="font-size:26px;font-weight:900;color:var(--success-600);">${liveAds}</div>
+            </div>
+            <div class="card card-pad">
+              <div class="helper">Fraud Alerts</div>
+              <div style="font-size:26px;font-weight:900;color:var(--danger-500);">${state.fraudSignals.length}</div>
+            </div>
+            <div class="card card-pad">
+              <div class="helper">Revenue (Demo)</div>
+              <div style="font-size:26px;font-weight:900;color:var(--brand-950);">${fmtBdt(state.invoices.filter(i => i.status === 'PAID').reduce((a, b) => a + b.amount, 0))}</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <div style="padding:14px 16px;border-bottom:1px solid var(--cream-100);font-weight:800;">KYC Review Queue</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Seller</th><th>NID</th><th>Status</th><th>Decision</th></tr></thead>
+                  <tbody>
+                    ${state.adminKycQueue.map(row => `
+                      <tr>
+                        <td><strong>${escapeHtml(row.name)}</strong><div class="helper">${escapeHtml(row.score)}</div></td>
+                        <td>${escapeHtml(row.nid)}</td>
+                        <td><span class="badge ${row.status === 'APPROVED' ? 'badge-verified' : row.status === 'REJECTED' ? 'badge-danger' : 'badge-pending'}">${row.status}</span></td>
+                        <td style="white-space:nowrap;">
+                          ${row.status === 'PENDING' ? `
+                            <button class="btn btn-success btn-sm" data-kyc-act="APPROVED" data-kyc-id="${row.id}">Approve</button>
+                            <button class="btn btn-danger btn-sm" data-kyc-act="REJECTED" data-kyc-id="${row.id}">Reject</button>
+                          ` : '<span class="helper">Reviewed</span>'}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="padding:14px 16px;border-bottom:1px solid var(--cream-100);font-weight:800;">Fraud & IMEI Signals</div>
+              <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+                ${state.fraudSignals.length === 0 ? '<p class="helper">All clear — no open alerts.</p>' : state.fraudSignals.map(sig => `
+                  <div style="background:var(--cream-50);padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <div>
+                      <span class="badge ${sig.severity === 'HIGH' ? 'badge-danger' : 'badge-pending'}">${sig.severity}</span>
+                      <strong style="font-size:12.5px;margin-left:6px;">${escapeHtml(sig.type)}</strong>
+                      <div class="helper" style="margin-top:3px;">${escapeHtml(sig.detail)}</div>
+                    </div>
+                    <button class="btn btn-outline btn-sm" data-dismiss-fraud="${sig.id}">Resolve</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div style="padding:14px 16px;border-bottom:1px solid var(--cream-100);font-weight:800;">Listing Moderation</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Listing</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${state.listings.map(item => `
+                    <tr>
+                      <td><strong>${escapeHtml(item.title)}</strong><div class="helper">${escapeHtml(item.seller)}</div></td>
+                      <td>${escapeHtml(item.category)}</td>
+                      <td>${fmtBdt(item.price)}</td>
+                      <td><span class="badge ${item.status === 'LIVE' ? 'badge-verified' : 'badge-danger'}">${item.status}</span></td>
+                      <td>
+                        <button class="btn ${item.status === 'LIVE' ? 'btn-danger' : 'btn-success'} btn-sm" data-mod-id="${item.id}">
+                          ${item.status === 'LIVE' ? 'Take Down' : 'Restore'}
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCheckoutModal(invoiceId) {
+      const inv = state.invoices.find(i => i.id === invoiceId);
+      if (!inv) return;
+      const modal = document.getElementById('checkoutModal');
+      const body = document.getElementById('checkoutModalBody');
+      body.innerHTML = `
+        <span class="badge badge-purple" style="margin-bottom:8px;">Mock Payment Gateway</span>
+        <h2 style="font-size:20px;font-weight:900;color:var(--brand-950);margin-bottom:6px;">Pay ${fmtBdt(inv.amount)}</h2>
+        <p class="helper" style="margin-bottom:16px;">Invoice <strong>${escapeHtml(inv.id)}</strong> for "${escapeHtml(inv.listing)}"</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          <button class="btn btn-primary btn-block" data-pay-method="bKash">Pay with bKash (Instant)</button>
+          <button class="btn btn-accent btn-block" data-pay-method="SSLCommerz">Pay with SSLCommerz (Card/Nagad)</button>
+          <button class="btn btn-outline btn-block" id="cancelPayBtn">Cancel</button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      body.querySelectorAll('[data-pay-method]').forEach(btn => {
+        btn.onclick = () => {
+          inv.status = 'PAID';
+          inv.method = btn.dataset.payMethod;
+          modal.classList.add('hidden');
+          logApi('POST', `/api/v1/billing/invoices/${inv.id}/pay`, 200, `Paid via ${inv.method}`);
+          toast(`Invoice ${inv.id} paid via ${inv.method}!`);
+          render();
+        };
+      });
+      document.getElementById('cancelPayBtn').onclick = () => modal.classList.add('hidden');
+    }
+
+    function bindEvents() {
+      const stage = document.getElementById('stage');
+      stage.querySelectorAll('[data-nav]').forEach(el => {
+        el.onclick = () => go(el.dataset.nav);
+      });
+      const logo = document.getElementById('logoHomeBtn');
+      if (logo) logo.onclick = () => go('home');
+
+      const userChip = document.getElementById('userChipBtn');
+      if (userChip) {
+        userChip.onclick = () => {
+          state.user = { loggedIn: false, name: 'Guest', phone: '', kycStatus: 'UNVERIFIED', nidMasked: '' };
+          logApi('POST', '/api/v1/auth/logout', 200, 'Session cleared');
+          toast('Logged out of demo session.');
+          render();
+        };
+      }
+
+      // HOME
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.oninput = (e) => {
+          state.search = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const next = document.getElementById('searchInput');
+          if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+        };
+      }
+      const searchClear = document.getElementById('searchClearBtn');
+      if (searchClear) searchClear.onclick = () => { state.search = ''; state.category = 'All'; render(); };
+      stage.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.onclick = () => { state.category = btn.dataset.cat; render(); };
+      });
+      stage.querySelectorAll('[data-open-listing]').forEach(card => {
+        card.onclick = () => {
+          state.selectedListingId = card.dataset.openListing;
+          logApi('GET', `/api/v1/listings/${state.selectedListingId}`, 200, 'Loaded listing detail');
+          go('detail');
+        };
+      });
+
+      // DETAIL
+      const startChatBtn = document.getElementById('startChatBtn');
+      if (startChatBtn) {
+        startChatBtn.onclick = () => {
+          const item = state.listings.find(x => x.id === state.selectedListingId);
+          if (item) {
+            let th = state.threads.find(t => t.listingTitle === item.title);
+            if (!th) {
+              th = {
+                id: 'th-' + Date.now(),
+                listingTitle: item.title,
+                peer: item.seller,
+                messages: [{ from: 'them', text: `Hi! Thanks for your interest in "${item.title}". How can I help?`, time: 'Just now' }],
+              };
+              state.threads.unshift(th);
+            }
+            state.activeThreadId = th.id;
+            logApi('POST', '/api/v1/chats/threads', 201, `Opened chat with ${item.seller}`);
+          }
+          go('chats');
+        };
+      }
+      const reportAdBtn = document.getElementById('reportAdBtn');
+      if (reportAdBtn) {
+        reportAdBtn.onclick = () => {
+          const item = state.listings.find(x => x.id === state.selectedListingId);
+          state.fraudSignals.unshift({
+            id: 'frd-' + Date.now(),
+            type: 'USER_REPORT',
+            detail: `Listing "${item ? item.title : 'Item'}" flagged for admin review`,
+            severity: 'MEDIUM',
+          });
+          logApi('POST', '/api/v1/safety/reports', 201, 'Added to admin moderation queue');
+          toast('Report submitted to Admin Panel!');
+        };
+      }
+
+      // LOGIN
+      const phoneForm = document.getElementById('phoneForm');
+      if (phoneForm) {
+        phoneForm.onsubmit = (e) => {
+          e.preventDefault();
+          const phone = document.getElementById('phoneInput').value.trim();
+          const name = document.getElementById('demoNameInput').value.trim() || 'Demo User';
+          state.loginFlow.phone = phone;
+          state.loginFlow.generatedOtp = '123456';
+          state.loginFlow.otpInput = '123456';
+          state.loginFlow.step = 'otp';
+          state.user.name = name;
+          logApi('POST', '/api/v1/auth/otp/request', 200, `Mock SMS sent to ${phone}`);
+          toast(`SMS sent! Demo OTP is 123456`);
+          render();
+        };
+      }
+      const otpForm = document.getElementById('otpForm');
+      if (otpForm) {
+        otpForm.onsubmit = (e) => {
+          e.preventDefault();
+          state.user.loggedIn = true;
+          state.user.phone = state.loginFlow.phone;
+          state.loginFlow.step = 'phone';
+          logApi('POST', '/api/v1/auth/otp/verify', 200, 'Issued JWT + CSRF cookies');
+          toast(`Welcome, ${state.user.name}! Signed in successfully.`);
+          go('kyc');
+        };
+      }
+      const backToPhoneBtn = document.getElementById('backToPhoneBtn');
+      if (backToPhoneBtn) backToPhoneBtn.onclick = () => { state.loginFlow.step = 'phone'; render(); };
+
+      // KYC
+      const upFront = document.getElementById('upFront');
+      if (upFront) upFront.onclick = () => { state.kycFlow.frontUploaded = true; toast('NID front image attached.'); render(); };
+      const upBack = document.getElementById('upBack');
+      if (upBack) upBack.onclick = () => { state.kycFlow.backUploaded = true; toast('NID back image attached.'); render(); };
+      const upSelfie = document.getElementById('upSelfie');
+      if (upSelfie) upSelfie.onclick = () => { state.kycFlow.selfieDone = true; toast('Liveness selfie verified.'); render(); };
+      const kycForm = document.getElementById('kycForm');
+      if (kycForm) {
+        kycForm.onsubmit = (e) => {
+          e.preventDefault();
+          const nid = document.getElementById('nidInput').value.trim();
+          state.kycFlow.nid = nid;
+          state.user.loggedIn = true;
+          if (state.user.name === 'Guest') state.user.name = 'Hillo Rahman';
+          state.user.kycStatus = 'VERIFIED';
+          state.user.nidMasked = nid.slice(0, 4) + '****' + nid.slice(-4);
+          logApi('POST', '/api/v1/kyc/submissions', 201, 'Porichoy API matched • Verified');
+          toast('KYC Verified! Seller badge is now active.');
+          render();
+        };
+      }
+
+      // SELL
+      const sellForm = document.getElementById('sellForm');
+      if (sellForm) {
+        sellForm.onsubmit = (e) => {
+          e.preventDefault();
+          const emojiMap = { Mobiles: '📱', Laptops: '💻', Bikes: '🏍️', Electronics: '🎧', Furniture: '🪑' };
+          const bgMap = {
+            Mobiles: 'linear-gradient(135deg, #EDE9FE, #C4B5FD)',
+            Laptops: 'linear-gradient(135deg, #F4FCC6, #D9F99D)',
+            Bikes: 'linear-gradient(135deg, #DBEAFE, #BFDBFE)',
+            Electronics: 'linear-gradient(135deg, #FCE7F3, #FBCFE8)',
+            Furniture: 'linear-gradient(135deg, #FEF3C7, #FDE68A)',
+          };
+          const category = document.getElementById('adCategory').value;
+          const title = document.getElementById('adTitle').value.trim();
+          const price = Number(document.getElementById('adPrice').value) || 1000;
+          const condition = document.getElementById('adCondition').value;
+          const location = document.getElementById('adLocation').value.trim();
+          const imei = document.getElementById('adImei').value.trim();
+          const desc = document.getElementById('adDesc').value.trim();
+
+          const newId = 'ad-' + Date.now();
+          state.listings.unshift({
+            id: newId,
+            title,
+            category,
+            price,
+            condition,
+            location,
+            seller: state.user.loggedIn ? state.user.name : 'Hillo Rahman',
+            verified: true,
+            emoji: emojiMap[category] || '📦',
+            bg: bgMap[category] || 'linear-gradient(135deg, #EDE9FE, #DDD6FE)',
+            imei,
+            desc,
+            status: 'LIVE',
+          });
+          state.invoices.unshift({
+            id: 'INV-' + Math.floor(1050 + Math.random() * 900),
+            listing: title,
+            amount: 100,
+            status: 'UNPAID',
+            method: '—',
+            date: 'Today',
+          });
+          state.category = 'All';
+          state.search = '';
+          logApi('POST', '/api/v1/listings', 201, `Published "${title}" + ৳100 invoice`);
+          toast('Listing published live & ৳100 invoice created!');
+          go('home');
+        };
+      }
+
+      // CHATS
+      stage.querySelectorAll('[data-thread]').forEach(el => {
+        el.onclick = () => { state.activeThreadId = el.dataset.thread; render(); };
+      });
+      const chatForm = document.getElementById('chatForm');
+      if (chatForm) {
+        chatForm.onsubmit = (e) => {
+          e.preventDefault();
+          const input = document.getElementById('chatInput');
+          const text = input.value.trim();
+          if (!text) return;
+          const th = state.threads.find(t => t.id === state.activeThreadId);
+          th.messages.push({ from: 'me', text, time: 'Now' });
+          logApi('SOCKET', 'chat:send_message', 200, `Delivered to ${th.peer}`);
+          render();
+          const box = document.getElementById('chatMsgs');
+          if (box) box.scrollTop = box.scrollHeight;
+          setTimeout(() => {
+            if (th) {
+              th.messages.push({ from: 'them', text: 'Sounds good! Let me know when you want to inspect the item in person.', time: 'Now' });
+              if (state.view === 'chats') {
+                render();
+                const b = document.getElementById('chatMsgs');
+                if (b) b.scrollTop = b.scrollHeight;
+              }
+            }
+          }, 900);
+        };
+      }
+
+      // BILLING
+      stage.querySelectorAll('[data-pay-inv]').forEach(btn => {
+        btn.onclick = () => openCheckoutModal(btn.dataset.payInv);
+      });
+
+      // ADMIN
+      stage.querySelectorAll('[data-kyc-act]').forEach(btn => {
+        btn.onclick = () => {
+          const row = state.adminKycQueue.find(r => r.id === btn.dataset.kycId);
+          if (row) {
+            row.status = btn.dataset.kycAct;
+            logApi('POST', `/api/v1/admin/kyc/${row.id}/decision`, 200, `Marked ${row.status}`);
+            toast(`${row.name}: KYC ${row.status}`);
+            render();
+          }
+        };
+      });
+      stage.querySelectorAll('[data-dismiss-fraud]').forEach(btn => {
+        btn.onclick = () => {
+          state.fraudSignals = state.fraudSignals.filter(f => f.id !== btn.dataset.dismissFraud);
+          logApi('POST', '/api/v1/admin/fraud/resolve', 200, 'Fraud signal cleared');
+          toast('Fraud alert resolved.');
+          render();
+        };
+      });
+      stage.querySelectorAll('[data-mod-id]').forEach(btn => {
+        btn.onclick = () => {
+          const item = state.listings.find(l => l.id === btn.dataset.modId);
+          if (item) {
+            item.status = item.status === 'LIVE' ? 'REMOVED' : 'LIVE';
+            logApi('PATCH', `/api/v1/admin/listings/${item.id}`, 200, `Status → ${item.status}`);
+            toast(`Listing status changed to ${item.status}`);
+            render();
+          }
+        };
+      });
+    }
+
+    function render() {
+      renderPresBar();
+      renderApiDrawer();
+      const stage = document.getElementById('stage');
+      stage.classList.toggle('admin-mode', state.view === 'admin');
+
+      let content = '';
+      if (state.view === 'home') content = renderHome();
+      else if (state.view === 'detail') content = renderDetail();
+      else if (state.view === 'login') content = renderLogin();
+      else if (state.view === 'kyc') content = renderKyc();
+      else if (state.view === 'sell') content = renderSell();
+      else if (state.view === 'chats') content = renderChats();
+      else if (state.view === 'billing') content = renderBilling();
+      else if (state.view === 'admin') content = renderAdmin();
+
+      stage.innerHTML = renderAppHeader() + content;
+      bindEvents();
+    }
+
+    // CHROME CONTROLS
+    function stepRelative(delta) {
+      const idx = STEPS.findIndex(s => s.id === (state.view === 'detail' ? 'home' : state.view));
+      const next = (idx + delta + STEPS.length) % STEPS.length;
+      go(STEPS[next].id);
+    }
+    document.getElementById('prevStepBtn').onclick = () => stepRelative(-1);
+    document.getElementById('nextStepBtn').onclick = () => stepRelative(1);
+    document.getElementById('toggleNotesBtn').onclick = () => { state.showNotes = !state.showNotes; renderPresBar(); };
+    document.getElementById('toggleApiBtn').onclick = () => { state.showApi = !state.showApi; renderPresBar(); renderApiDrawer(); };
+    document.getElementById('closeApiBtn').onclick = () => { state.showApi = false; renderPresBar(); renderApiDrawer(); };
+    document.getElementById('resetDemoBtn').onclick = () => {
+      const showNotes = state.showNotes;
+      const showApi = state.showApi;
+      state = createInitialState();
+      state.showNotes = showNotes;
+      state.showApi = showApi;
+      toast('Demo data reset to initial state.');
+      render();
+    };
+    document.getElementById('fullscreenBtn').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'ArrowRight') stepRelative(1);
+      if (e.key === 'ArrowLeft') stepRelative(-1);
+    });
+
+    render();
+  </script>
+</body>
+
+</html>

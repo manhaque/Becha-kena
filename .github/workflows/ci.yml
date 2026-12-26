@@ -31,7 +31,7 @@ jobs:
         app: [web, admin]
     defaults:
       run:
-        working-directory: ${{ matrix.app }}
+        working-directory: frontend/${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
